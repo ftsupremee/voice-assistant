@@ -3,6 +3,8 @@ import pyttsx3
 import datetime
 import wikipedia
 import webbrowser as browser
+
+from pyjokes import get_joke
 from random import randint
 
 def speak(text):
@@ -53,6 +55,10 @@ def run_assistant():
             elif 'time' in question:
                 time=  datetime.datetime.now().strftime("%H:%M:%S")
                 speak(f"The current time is {time}")
+
+            elif 'joke' in question:
+                joke = get_joke()
+                speak(joke)
 
             elif 'exit' in query or 'quit' in query:
                 break
