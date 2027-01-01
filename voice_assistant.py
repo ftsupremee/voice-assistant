@@ -47,8 +47,7 @@ def run_assistant():
             elif 'open' in question:
                 speak("Opening...")
                 words = question.split()
-                if "open" not in words: speak("Prompt error")
-                site = words[2]
+                site = words[words.index("open") + 1]
                 browser.open(f"https://www.{site}.com")
 
             elif 'time' in question:
