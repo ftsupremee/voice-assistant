@@ -60,7 +60,7 @@ def run_assistant():
                 joke = get_joke()
                 speak(joke)
 
-            elif 'exit' in query or 'quit' in query:
+            elif 'exit' in question or 'quit' in question:
                 break
 
             else:
