@@ -30,8 +30,17 @@ def run_assistant():
     greet_user()
 
     while True: # infinite loop until user exits
-        question = input("You: ").lower()
         try:
+            question = input("You: ").lower()
+            situation = True
+            for word in question.split():
+                greetings = ("hi", "hello", "yo", "wassup",
+                             "what's up", "what's good")
+                if word in greetings: 
+                    speak("Hello Sir!")
+                    situation = False
+                    break
+
             if 'what is' in question:
                 speak("Searching Wikipedia Sir")
 
@@ -63,10 +72,11 @@ def run_assistant():
             elif 'exit' in question or 'quit' in question:
                 break
 
-            else:
+            elif situation:
                 speak("An error occured, try again!")
 
         except KeyboardInterrupt:
             speak("Lovely speaking to you sir!")
+            break
 
 run_assistant()
