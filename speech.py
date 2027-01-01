@@ -6,22 +6,13 @@ import speech_recognition as sr
 # Register pyaudiowpatch as pyaudio so SpeechRecognition's sr.Microphone() finds it
 sys.modules["pyaudio"] = pyaudio
 
-_tts_engine = None
-
-
-def _get_engine():
-    global _tts_engine
-    if _tts_engine is None:
-        _tts_engine = pyttsx3.init()
-    return _tts_engine
-
-
 def speak(text: str):
     print(f"Assistant: {text}", flush=True)
     try:
-        engine = _get_engine()
+        engine = pyttsx3.init()
         engine.say(text)
         engine.runAndWait()
+        engine.stop()
     except Exception:
         print("An error occured, try again!", flush=True)
 

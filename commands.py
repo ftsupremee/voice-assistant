@@ -30,7 +30,7 @@ def handle_command(question: str) -> bool:
             return True
 
         try:
-            result = wikipedia.summary(query, sentences=randint(1, 3))
+            result = wikipedia.summary(query, sentences=1)
             speak("Here's what I found:")
             speak(result)
         except Exception as e:

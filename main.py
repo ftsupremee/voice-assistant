@@ -5,7 +5,7 @@ from commands import handle_command
 from speech import create_recognizer, get_voice_input_fast, speak
 
 WAKE_WORD = "jarvis"
-
+SLEEP_PHRASES = ("sleep", "go to sleep", "standby", "stop listening")
 
 def greet_user():
     hour = datetime.datetime.now().hour
@@ -21,7 +21,6 @@ def greet_user():
 
 
 def _extract_after_wake_word(text: str):
-    """Return command text after 'jarvis', or None if 'jarvis' was not spoken."""
     pattern = rf"\b{re.escape(WAKE_WORD)}\b"
     match = re.search(pattern, text)
     if not match:
@@ -32,7 +31,7 @@ def _extract_after_wake_word(text: str):
 def main():
     greet_user()
     recognizer = create_recognizer()
-    awaiting_follow_up_command = False
+    session_active = False
 
     with sr.Microphone() as source:
         # Calibrate once at startup instead of on every single command
@@ -46,23 +45,26 @@ def main():
 
                 cleaned = raw_input.lower().strip()
 
-                if awaiting_follow_up_command:
-                    awaiting_follow_up_command = False
-                    if not handle_command(cleaned):
-                        break
+                if not session_active:
+                    command_part = _extract_after_wake_word(cleaned)
+                    if command_part is None:
+                        continue
+
+                    session_active = True
+                    if command_part:
+                        if not handle_command(command_part):
+                            break
+                    else:
+                        speak("Yes sir? I'm listening.")
                     continue
 
-                command_part = _extract_after_wake_word(cleaned)
-                if command_part is None:
-                    # Ignore speech that does not include the wake word
+                # Active session: no wake word required until sleeping or exiting
+                if cleaned in SLEEP_PHRASES:
+                    session_active = False
+                    speak("Going to standby. Say Jarvis whenever you need me.")
                     continue
 
-                if not command_part:
-                    speak("Yes sir?")
-                    awaiting_follow_up_command = True
-                    continue
-
-                if not handle_command(command_part):
+                if not handle_command(cleaned):
                     break
             except KeyboardInterrupt:
                 speak("Lovely speaking to you sir!")
