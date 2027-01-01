@@ -1,0 +1,67 @@
+# import the necessary libraries
+import pyttsx3
+import datetime
+import wikipedia
+import webbrowser as browser
+from random import randint
+
+def speak(text):
+    print(f"Assistant: {text}")
+    try:
+        engine = pyttsx3.init()
+        engine.say(text) # say the command
+        engine.runAndWait()
+    except Exception:
+        print("An error occured, try again!")
+
+def greet_user():
+    hour = int(datetime.datetime.now().hour)
+
+    # greet correctly according to time
+    if hour < 12: speak("Good Morning")
+    elif hour < 18: speak("Good Afternoon!")
+    else: speak("Good Evening!")
+
+    speak("Jarvis Speaking! How may I help you today sir?")
+
+def run_assistant():
+    greet_user()
+
+    while True: # infinite loop until user exits
+        question = input("You: ").lower()
+        try:
+            if 'what is' in question:
+                speak("Searching Wikipedia Sir")
+
+                query = question.replace("what is", "")
+                query = question.replace("jarvis", "")
+
+                try:
+                    result = wikipedia.summary(query, sentences=randint(1,3))
+                    speak("Here's what I found: ")
+                    speak(result)
+
+                except Exception:
+                    print(f"{Exception} occured. I couldn't find anything.")
+
+            elif 'open' in question:
+                speak("Opening...")
+                words = question.split()
+                if "open" not in words: speak("Prompt error")
+                site = words[2]
+                browser.open(f"https://www.{site}.com")
+
+            elif 'time' in question:
+                time=  datetime.datetime.now().strftime("%H:%M:%S")
+                speak(f"The current time is {time}")
+
+            elif 'exit' in query or 'quit' in query:
+                break
+
+            else:
+                speak("An error occured, try again!")
+
+        except KeyboardInterrupt:
+            speak("Lovely speaking to you sir!")
+
+run_assistant()
